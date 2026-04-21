@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.id }} — PurchaseNest{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'orders:order_list' %}">My Orders</a> / Order #{{ order.id }}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+      <h1>Order #{{ order.id }}</h1>
+      <span class="badge {% if order.status == 'delivered' %}badge-success{% elif order.status == 'cancelled' %}badge-danger{% elif order.status == 'shipped' %}badge-info{% else %}badge-warning{% endif %}" style="font-size:15px;padding:10px 20px">{{ order.get_status_display }}</span>
+    </div>
+    <p>Placed on {{ order.created_at|date:"F d, Y at g:i A" }}</p>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:64px">
+  <!-- ORDER TRACKER -->
+  {% if order.status != 'cancelled' %}
+  <div style="background:var(--white);border-radius:20px;border:1px solid var(--cream3);padding:32px;margin-bottom:32px">
+    <h2 style="font-family:'Fraunces',serif;font-size:22px;margin-bottom:24px">Order Progress</h2>
+    {% with steps="pending,confirmed,processing,shipped,delivered" %}
+    <div style="display:flex;align-items:center;justify-content:space-between;position:relative">
+      <div style="position:absolute;top:18px;left:10%;right:10%;height:3px;background:var(--cream3);z-index:0"></div>
+      {% for step in steps|split:"," %}
+      {% with active=order.status %}
+      <div style="text-align:center;z-index:1;flex:1">
+        <div style="width:36px;height:36px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;{% if step == 'pending' and active in 'pending,confirmed,processing,shipped,delivered' or step == 'confirmed' and active in 'confirmed,processing,shipped,delivered' or step == 'processing' and active in 'processing,shipped,delivered' or step == 'shipped' and active in 'shipped,delivered' or step == 'delivered' and active == 'delivered' %}background:var(--accent);color:white;{% else %}background:var(--cream2);color:var(--ink3);{% endif %}">
+          {% if step == 'pending' %}1{% elif step == 'confirmed' %}2{% elif step == 'processing' %}3{% elif step == 'shipped' %}4{% else %}5{% endif %}
+        </div>
+        <div style="font-size:12px;font-weight:500;{% if step == order.status %}color:var(--accent);{% else %}color:var(--ink3);{% endif %}">
+          {% if step == 'pending' %}Pending{% elif step == 'confirmed' %}Confirmed{% elif step == 'processing' %}Processing{% elif step == 'shipped' %}Shipped{% else %}Delivered{% endif %}
+        </div>
+      </div>
+      {% endwith %}
+      {% endfor %}
+    </div>
+    {% endwith %}
+  </div>
+  {% endif %}
+
+  <div class="grid-2" style="gap:32px;align-items:start">
+    <!-- LEFT -->
+    <div>
+      <!-- ITEMS -->
+      <div style="background:var(--white);border-radius:20px;border:1px solid var(--cream3);padding:28px;margin-bottom:24px">
+        <h2 style="font-family:'Fraunces',serif;font-size:22px;margin-bottom:20px">Items Ordered</h2>
+        {% for item in order.items.all %}
+        <div style="display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--cream3){% if forloop.last %};border-bottom:none{% endif %}">
+          <div style="width:70px;height:70px;border-radius:10px;background:var(--cream2);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+            {% if item.product and item.product.image %}<img src="{{ item.product.image.url }}" style="width:100%;height:100%;object-fit:cover">{% else %}<span style="font-size:28px">📦</span>{% endif %}
+          </div>
+          <div style="flex:1">
+            <div style="font-weight:600;margin-bottom:4px">{{ item.product_name }}</div>
+            <div style="font-size:13px;color:var(--ink3)">₹{{ item.price }} × {{ item.quantity }}</div>
+          </div>
+          <div style="font-weight:700;color:var(--accent);font-size:18px">₹{{ item.subtotal }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- SHIPPING ADDRESS -->
+      <div style="background:var(--white);border-radius:20px;border:1px solid var(--cream3);padding:28px">
+        <h2 style="font-family:'Fraunces',serif;font-size:22px;margin-bottom:20px">📍 Delivery Address</h2>
+        <p style="font-weight:600;margin-bottom:4px">{{ order.full_name }}</p>
+        <p style="color:var(--ink2);line-height:2;font-size:14px">{{ order.address }}<br>{{ order.city }}, {{ order.state }} — {{ order.pincode }}</p>
+        <p style="margin-top:12px;font-size:14px"><span style="color:var(--ink3)">📞</span> {{ order.phone }}</p>
+        <p style="font-size:14px"><span style="color:var(--ink3)">✉️</span> {{ order.email }}</p>
+        {% if order.notes %}<div style="margin-top:16px;padding:12px 16px;background:var(--cream2);border-radius:10px;font-size:14px;color:var(--ink2)"><strong>Note:</strong> {{ order.notes }}</div>{% endif %}
+      </div>
+    </div>
+
+    <!-- RIGHT: SUMMARY + ACTIONS -->
+    <div>
+      <div style="background:var(--white);border-radius:20px;border:1px solid var(--cream3);padding:28px;margin-bottom:24px">
+        <h2 style="font-family:'Fraunces',serif;font-size:22px;margin-bottom:20px">Payment Summary</h2>
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:15px"><span style="color:var(--ink2)">Subtotal</span><span>₹{{ order.subtotal }}</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:15px"><span style="color:var(--ink2)">Shipping</span><span style="color:var(--success)">{% if order.shipping_cost == 0 %}FREE{% else %}₹{{ order.shipping_cost }}{% endif %}</span></div>
+        <div style="display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:16px;margin-top:8px">
+          <span style="font-size:18px;font-weight:700">Total</span><span style="font-size:22px;font-weight:700;color:var(--accent)">₹{{ order.total }}</span>
+        </div>
+        <div style="margin-top:16px;padding:14px 18px;background:var(--cream2);border-radius:12px">
+          <div style="font-size:14px;color:var(--ink2);margin-bottom:6px"><strong>Payment Method:</strong> {{ order.get_payment_method_display }}</div>
+          <div style="font-size:14px;color:var(--ink2)"><strong>Payment Status:</strong> <span style="color:{% if order.payment_status %}var(--success){% else %}#f57f17{% endif %}">{% if order.payment_status %}Paid ✓{% else %}Pending{% endif %}</span></div>
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div style="display:grid;gap:12px">
+        {% if order.status in "pending,confirmed" %}
+        <a href="{% url 'orders:cancel_order' order.pk %}" class="btn btn-danger" style="justify-content:center" onclick="return confirm('Cancel this order?')">✕ Cancel Order</a>
+        {% endif %}
+        <a href="{% url 'orders:order_list' %}" class="btn btn-outline" style="justify-content:center">← Back to Orders</a>
+        <a href="{% url 'store:product_list' %}" class="btn btn-dark" style="justify-content:center">Continue Shopping →</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

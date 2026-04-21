@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — PurchaseNest{% endblock %}
+{% block content %}
+<div class="container" style="padding:40px 24px">
+  <div class="breadcrumb">
+    <a href="{% url 'store:home' %}">Home</a> / 
+    <a href="{% url 'store:product_list' %}">Products</a> / 
+    <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a> / 
+    {{ product.name }}
+  </div>
+  
+  <div class="grid-2" style="margin-top:24px;gap:48px">
+    <!-- IMAGE -->
+    <div>
+      <div style="background:var(--white);border-radius:20px;overflow:hidden;border:1px solid var(--cream3);aspect-ratio:1;display:flex;align-items:center;justify-content:center">
+        {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" style="width:100%;height:100%;object-fit:cover">
+        {% else %}<div style="font-size:120px;color:var(--cream3)">📦</div>{% endif %}
+      </div>
+    </div>
+
+    <!-- DETAILS -->
+    <div>
+      {% if product.featured %}<span class="badge badge-info" style="margin-bottom:12px;display:inline-block">⭐ Featured</span>{% endif %}
+      <p style="color:var(--ink3);font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">{{ product.category.name }}</p>
+      <h1 style="font-family:'Fraunces',serif;font-size:40px;font-weight:400;margin-bottom:16px;line-height:1.2">{{ product.name }}</h1>
+
+      {% if avg_rating %}
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px">
+        <div class="stars">{% for i in "12345" %}{% if forloop.counter <= avg_rating|floatformat:0|add:0 %}★{% else %}☆{% endif %}{% endfor %}</div>
+        <span style="font-size:14px;color:var(--ink3)">({{ reviews.count }} reviews)</span>
+      </div>
+      {% endif %}
+
+      <div class="price-row" style="margin-bottom:20px">
+        <span style="font-size:36px;font-weight:700;color:var(--accent)">₹{{ product.effective_price }}</span>
+        {% if product.discount_price %}<span class="price-old" style="font-size:20px">₹{{ product.price }}</span><span class="discount-badge" style="font-size:14px;padding:6px 14px">{{ product.discount_percent }}% OFF</span>{% endif %}
+      </div>
+
+      <p style="color:var(--ink2);line-height:1.8;margin-bottom:28px;font-size:16px">{{ product.description }}</p>
+
+      <div style="display:flex;gap:12px;margin-bottom:28px;align-items:center">
+        {% if product.in_stock %}<span class="badge badge-success" style="font-size:14px;padding:8px 16px">✓ In Stock ({{ product.stock }} left)</span>
+        {% else %}<span class="badge badge-danger" style="font-size:14px;padding:8px 16px">✗ Out of Stock</span>{% endif %}
+      </div>
+
+      {% if product.in_stock %}
+      <form method="post" action="{% url 'store:add_to_cart' product.id %}" style="margin-bottom:24px">
+        {% csrf_token %}
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="display:flex;align-items:center;border:1.5px solid var(--cream3);border-radius:10px;overflow:hidden">
+            <button type="button" onclick="let i=document.getElementById('qty');if(i.value>1)i.value=parseInt(i.value)-1" style="padding:12px 16px;background:var(--cream2);border:none;cursor:pointer;font-size:18px">-</button>
+            <input type="number" name="quantity" id="qty" value="1" min="1" max="{{ product.stock }}" style="width:60px;text-align:center;border:none;padding:12px;font-size:16px;outline:none;font-family:'DM Sans',sans-serif">
+            <button type="button" onclick="let i=document.getElementById('qty');i.value=parseInt(i.value)+1" style="padding:12px 16px;background:var(--cream2);border:none;cursor:pointer;font-size:18px">+</button>
+          </div>
+          <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;font-size:16px;padding:14px">🛒 Add to Cart</button>
+        </div>
+      </form>
+      {% endif %}
+      <a href="{% url 'orders:checkout' %}" class="btn btn-dark" style="width:100%;justify-content:center;font-size:16px;padding:14px">Buy Now →</a>
+    </div>
+  </div>
+
+  <!-- REVIEWS -->
+  <div style="margin-top:64px;padding-top:48px;border-top:1px solid var(--cream3)">
+    <h2 style="font-family:'Fraunces',serif;font-size:36px;font-weight:300;margin-bottom:32px">Customer Reviews</h2>
+    
+    {% if user.is_authenticated and not user_review %}
+    <div style="background:var(--white);border-radius:16px;border:1px solid var(--cream3);padding:28px;margin-bottom:32px">
+      <h3 style="font-family:'Fraunces',serif;font-size:22px;margin-bottom:20px">Write a Review</h3>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Your Rating</label>
+          <select name="rating" class="form-control">
+            <option value="5">⭐⭐⭐⭐⭐ — Excellent</option>
+            <option value="4">⭐⭐⭐⭐ — Good</option>
+            <option value="3">⭐⭐⭐ — Average</option>
+            <option value="2">⭐⭐ — Poor</option>
+            <option value="1">⭐ — Terrible</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Your Review</label>
+          <textarea name="comment" class="form-control" placeholder="Share your experience..." rows="4"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Review</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if reviews %}
+    <div style="display:grid;gap:16px">
+      {% for review in reviews %}
+      <div style="background:var(--white);border-radius:16px;border:1px solid var(--cream3);padding:24px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+          <div>
+            <div style="font-weight:600;margin-bottom:4px">{{ review.user.get_full_name|default:review.user.username }}</div>
+            <div class="stars" style="font-size:14px">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+          </div>
+          <div style="font-size:13px;color:var(--ink3)">{{ review.created_at|date:"M d, Y" }}</div>
+        </div>
+        <p style="color:var(--ink2);line-height:1.7">{{ review.comment }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:40px">
+      <div class="icon">💬</div>
+      <h3>No reviews yet</h3>
+      <p>Be the first to review this product</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- RELATED -->
+  {% if related %}
+  <div style="margin-top:64px;padding-top:48px;border-top:1px solid var(--cream3)">
+    <h2 style="font-family:'Fraunces',serif;font-size:36px;font-weight:300;margin-bottom:32px">Related Products</h2>
+    <div class="grid-4">
+      {% for p in related %}
+      <a href="{{ p.get_absolute_url }}" class="product-card">
+        {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% else %}<div class="product-no-img">📦</div>{% endif %}
+        <div class="product-card-body">
+          <h3>{{ p.name }}</h3>
+          <div class="price-row"><span class="price">₹{{ p.effective_price }}</span></div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

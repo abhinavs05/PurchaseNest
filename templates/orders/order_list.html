@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}My Orders — PurchaseNest{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>My Orders</h1>
+    <p>{{ orders.count }} order{{ orders.count|pluralize }} placed</p>
+  </div>
+</div>
+<div class="container" style="padding-bottom:64px">
+  {% if orders %}
+  <div style="display:grid;gap:16px">
+    {% for order in orders %}
+    <a href="{% url 'orders:order_detail' order.pk %}" style="background:var(--white);border-radius:16px;border:1px solid var(--cream3);padding:24px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;transition:.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateX(4px)'" onmouseout="this.style.borderColor='var(--cream3)';this.style.transform=''">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+          <span style="font-family:'Fraunces',serif;font-size:20px;font-weight:500">Order #{{ order.id }}</span>
+          <span class="badge {% if order.status == 'delivered' %}badge-success{% elif order.status == 'cancelled' %}badge-danger{% elif order.status == 'shipped' %}badge-info{% else %}badge-warning{% endif %}">{{ order.get_status_display }}</span>
+          {% if order.payment_status %}<span class="badge badge-success">Paid</span>{% else %}<span class="badge badge-warning">Payment Pending</span>{% endif %}
+        </div>
+        <div style="font-size:14px;color:var(--ink3);display:flex;gap:20px;flex-wrap:wrap">
+          <span>📅 {{ order.created_at|date:"M d, Y · g:i A" }}</span>
+          <span>📦 {{ order.items.count }} item{{ order.items.count|pluralize }}</span>
+          <span>💳 {{ order.get_payment_method_display }}</span>
+          <span>📍 {{ order.city }}, {{ order.state }}</span>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          {% for item in order.items.all|slice:":3" %}
+          <span style="background:var(--cream2);padding:4px 12px;border-radius:20px;font-size:13px">{{ item.product_name }}</span>
+          {% endfor %}
+          {% if order.items.count > 3 %}<span style="background:var(--cream2);padding:4px 12px;border-radius:20px;font-size:13px;color:var(--ink3)">+{{ order.items.count|add:"-3" }} more</span>{% endif %}
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:26px;font-weight:700;color:var(--accent)">₹{{ order.total }}</div>
+        <div style="font-size:13px;color:var(--ink3);margin-top:4px">View Details →</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">📦</div>
+    <h3>No orders yet</h3>
+    <p>When you place an order, it will show up here</p>
+    <a href="{% url 'store:product_list' %}" class="btn btn-primary" style="margin-top:20px">Start Shopping</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

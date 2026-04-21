@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name }} — PurchaseNest{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'store:home' %}">Home</a> / {{ category.name }}</div>
+    <h1>{{ category.name }}</h1>
+    <p>{{ products.count }} product{{ products.count|pluralize }}</p>
+  </div>
+</div>
+<div class="container" style="padding-bottom:64px">
+  {% if products %}
+  <div class="grid-4">
+    {% for p in products %}
+    <a href="{{ p.get_absolute_url }}" class="product-card">
+      {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% else %}<div class="product-no-img">📦</div>{% endif %}
+      <div class="product-card-body">
+        <h3>{{ p.name }}</h3>
+        <div class="price-row">
+          <span class="price">₹{{ p.effective_price }}</span>
+          {% if p.discount_price %}<span class="price-old">₹{{ p.price }}</span><span class="discount-badge">{{ p.discount_percent }}% OFF</span>{% endif %}
+        </div>
+        {% if not p.in_stock %}<span class="badge badge-danger">Out of Stock</span>{% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">📦</div>
+    <h3>No products yet</h3>
+    <p>Check back soon!</p>
+    <a href="{% url 'store:product_list' %}" class="btn btn-primary" style="margin-top:20px">Browse All Products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

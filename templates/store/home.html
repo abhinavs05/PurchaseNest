@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}PurchaseNest — Quality Products{% endblock %}
+{% block content %}
+<section style="background:var(--ink);color:var(--cream);padding:80px 0;overflow:hidden;position:relative">
+  <div style="position:absolute;right:0;top:0;bottom:0;width:45%;background:var(--accent);clip-path:polygon(15% 0,100% 0,100% 100%,0 100%)"></div>
+  <div class="container" style="position:relative;z-index:1">
+    <div style="max-width:560px">
+      <p style="color:var(--gold);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;font-weight:500">New Season Arrivals</p>
+      <h1 style="font-family:'Fraunces',serif;font-size:64px;font-weight:300;line-height:1.1;margin-bottom:20px">Discover<br><em style="font-style:italic">Quality</em><br>Products</h1>
+      <p style="color:var(--ink3);font-size:18px;margin-bottom:36px;line-height:1.7">Shop the finest collection with fast delivery and easy returns. Free shipping on orders above ₹999.</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <a href="{% url 'store:product_list' %}" class="btn btn-primary" style="font-size:16px;padding:14px 32px">Shop Now →</a>
+        <a href="{% url 'store:product_list' %}" class="btn" style="background:rgba(255,255,255,.1);color:var(--cream);font-size:16px;padding:14px 32px">Browse Categories</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--white);border-bottom:1px solid var(--cream3);padding:20px 0">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
+      <div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px">🚚</span><div><div style="font-weight:600;font-size:14px">Free Shipping</div><div style="font-size:12px;color:var(--ink3)">On orders ₹999+</div></div></div>
+      <div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px">🔄</span><div><div style="font-weight:600;font-size:14px">Easy Returns</div><div style="font-size:12px;color:var(--ink3)">30-day hassle-free</div></div></div>
+      <div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px">🔒</span><div><div style="font-weight:600;font-size:14px">Secure Payment</div><div style="font-size:12px;color:var(--ink3)">100% protected</div></div></div>
+      <div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px">💎</span><div><div style="font-weight:600;font-size:14px">Premium Quality</div><div style="font-size:12px;color:var(--ink3)">Curated products</div></div></div>
+    </div>
+  </div>
+</section>
+
+{% if categories %}
+<section style="padding:64px 0">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:40px">
+      <p style="color:var(--ink3);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Browse By</p>
+      <h2 style="font-family:'Fraunces',serif;font-size:42px;font-weight:300">Categories</h2>
+    </div>
+    <div class="grid-3">
+      {% for cat in categories %}
+      <a href="{{ cat.get_absolute_url }}" style="background:var(--white);border-radius:16px;padding:32px;text-align:center;border:1px solid var(--cream3);transition:.3s;display:block" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 32px rgba(26,20,16,.12)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+        <div style="font-size:48px;margin-bottom:12px">🏷️</div>
+        <h3 style="font-family:'Fraunces',serif;font-size:22px;font-weight:500;margin-bottom:6px">{{ cat.name }}</h3>
+        <p style="font-size:13px;color:var(--ink3)">{{ cat.products.count }} products</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section style="padding:64px 0;background:var(--cream2)">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:40px">
+      <div>
+        <p style="color:var(--ink3);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Hand-picked</p>
+        <h2 style="font-family:'Fraunces',serif;font-size:42px;font-weight:300">Featured Products</h2>
+      </div>
+      <a href="{% url 'store:product_list' %}" class="btn btn-outline">View All →</a>
+    </div>
+    <div class="grid-4">
+      {% for p in featured %}
+      <a href="{{ p.get_absolute_url }}" class="product-card">
+        {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% else %}<div class="product-no-img">📦</div>{% endif %}
+        <div class="product-card-body">
+          <div class="cat">{{ p.category.name }}</div>
+          <h3>{{ p.name }}</h3>
+          <div class="price-row">
+            <span class="price">₹{{ p.effective_price }}</span>
+            {% if p.discount_price %}<span class="price-old">₹{{ p.price }}</span><span class="discount-badge">{{ p.discount_percent }}% OFF</span>{% endif %}
+          </div>
+          {% if not p.in_stock %}<span class="badge badge-danger">Out of Stock</span>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if new_arrivals %}
+<section style="padding:64px 0">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:40px">
+      <div>
+        <p style="color:var(--ink3);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Just In</p>
+        <h2 style="font-family:'Fraunces',serif;font-size:42px;font-weight:300">New Arrivals</h2>
+      </div>
+      <a href="{% url 'store:product_list' %}" class="btn btn-outline">See All →</a>
+    </div>
+    <div class="grid-4">
+      {% for p in new_arrivals %}
+      <a href="{{ p.get_absolute_url }}" class="product-card">
+        {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% else %}<div class="product-no-img">📦</div>{% endif %}
+        <div class="product-card-body">
+          <div class="cat">{{ p.category.name }}</div>
+          <h3>{{ p.name }}</h3>
+          <div class="price-row">
+            <span class="price">₹{{ p.effective_price }}</span>
+            {% if p.discount_price %}<span class="price-old">₹{{ p.price }}</span><span class="discount-badge">{{ p.discount_percent }}% OFF</span>{% endif %}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

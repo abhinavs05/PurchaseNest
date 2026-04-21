@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart — PurchaseNest{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>Shopping Cart</h1>
+    <p>{{ cart.item_count }} item{{ cart.item_count|pluralize }} in your cart</p>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:64px">
+{% if cart.items.all %}
+<div style="display:grid;grid-template-columns:1fr 360px;gap:32px">
+  <!-- ITEMS -->
+  <div>
+    {% for item in cart.items.all %}
+    <div style="background:var(--white);border-radius:16px;border:1px solid var(--cream3);padding:20px;display:flex;gap:20px;margin-bottom:16px;align-items:center">
+      <div style="width:100px;height:100px;border-radius:12px;overflow:hidden;flex-shrink:0;background:var(--cream2);display:flex;align-items:center;justify-content:center">
+        {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width:100%;height:100%;object-fit:cover">
+        {% else %}<span style="font-size:36px">📦</span>{% endif %}
+      </div>
+      <div style="flex:1">
+        <a href="{{ item.product.get_absolute_url }}" style="font-family:'Fraunces',serif;font-size:18px;font-weight:500;display:block;margin-bottom:4px">{{ item.product.name }}</a>
+        <p style="font-size:13px;color:var(--ink3);margin-bottom:12px">{{ item.product.category.name }}</p>
+        <div style="display:flex;align-items:center;gap:16px">
+          <form method="post" action="{% url 'store:update_cart' item.id %}" style="display:flex;align-items:center;border:1.5px solid var(--cream3);border-radius:8px;overflow:hidden">
+            {% csrf_token %}
+            <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}" style="padding:8px 14px;background:var(--cream2);border:none;cursor:pointer;font-size:16px">-</button>
+            <span style="padding:8px 16px;font-weight:600;font-size:15px">{{ item.quantity }}</span>
+            <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}" style="padding:8px 14px;background:var(--cream2);border:none;cursor:pointer;font-size:16px">+</button>
+          </form>
+          <a href="{% url 'store:remove_from_cart' item.id %}" style="color:#c62828;font-size:13px;font-weight:500">✕ Remove</a>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:22px;font-weight:700;color:var(--accent)">₹{{ item.subtotal }}</div>
+        {% if item.product.discount_price %}<div style="font-size:13px;color:var(--ink3)">₹{{ item.product.effective_price }} each</div>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+    <a href="{% url 'store:product_list' %}" class="btn btn-outline" style="margin-top:8px">← Continue Shopping</a>
+  </div>
+
+  <!-- SUMMARY -->
+  <div>
+    <div style="background:var(--white);border-radius:16px;border:1px solid var(--cream3);padding:28px;position:sticky;top:88px">
+      <h2 style="font-family:'Fraunces',serif;font-size:24px;margin-bottom:24px">Order Summary</h2>
+      <div style="border-top:1px solid var(--cream3);padding-top:20px">
+        {% for item in cart.items.all %}
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:14px">
+          <span style="color:var(--ink2)">{{ item.product.name }} × {{ item.quantity }}</span>
+          <span style="font-weight:500">₹{{ item.subtotal }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div style="border-top:1px solid var(--cream3);padding-top:16px;margin-top:8px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+          <span style="color:var(--ink2)">Subtotal</span>
+          <span style="font-weight:600">₹{{ cart.total }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+          <span style="color:var(--ink2)">Shipping</span>
+          <span style="color:var(--success);font-weight:500">{% if cart.total >= 999 %}FREE{% else %}₹49{% endif %}</span>
+        </div>
+        {% if cart.total < 999 %}<p style="font-size:12px;color:var(--ink3);background:var(--cream2);padding:10px 14px;border-radius:8px;margin-bottom:16px">Add ₹{{ 999|add:cart.total|stringformat:"s" }} more for free shipping</p>{% endif %}
+        <div style="display:flex;justify-content:space-between;border-top:1.5px solid var(--ink);padding-top:16px;margin-top:12px">
+          <span style="font-size:18px;font-weight:700">Total</span>
+          <span style="font-size:22px;font-weight:700;color:var(--accent)">₹{% if cart.total >= 999 %}{{ cart.total }}{% else %}{{ cart.total|add:49 }}{% endif %}</span>
+        </div>
+      </div>
+      <a href="{% url 'orders:checkout' %}" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:20px;font-size:16px;padding:14px">Proceed to Checkout →</a>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="icon">🛒</div>
+  <h3>Your cart is empty</h3>
+  <p>Looks like you haven't added any items yet</p>
+  <a href="{% url 'store:product_list' %}" class="btn btn-primary" style="margin-top:20px">Start Shopping</a>
+</div>
+{% endif %}
+</div>
+{% endblock %}

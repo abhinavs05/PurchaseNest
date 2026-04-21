@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Products — PurchaseNest{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>{% if current_category %}{{ current_category.name }}{% elif query %}Search: "{{ query }}"{% else %}All Products{% endif %}</h1>
+    <p>{{ products.count }} product{{ products.count|pluralize }} found</p>
+  </div>
+</div>
+
+<div class="container" style="display:grid;grid-template-columns:260px 1fr;gap:32px;padding-bottom:64px">
+  <!-- SIDEBAR -->
+  <aside>
+    <div style="background:var(--white);border-radius:16px;border:1px solid var(--cream3);overflow:hidden;position:sticky;top:88px">
+      <div style="padding:20px 24px;border-bottom:1px solid var(--cream3)">
+        <h3 style="font-family:'Fraunces',serif;font-size:18px">Filters</h3>
+      </div>
+      <form method="get" style="padding:24px">
+        <div style="margin-bottom:24px">
+          <label style="font-size:12px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:12px">Category</label>
+          <a href="{% url 'store:product_list' %}" style="display:block;padding:8px 12px;border-radius:8px;font-size:14px;{% if not current_category %}background:var(--accent);color:white;{% else %}color:var(--ink2);{% endif %}margin-bottom:4px">All Categories</a>
+          {% for cat in categories %}
+          <a href="{{ cat.get_absolute_url }}" style="display:block;padding:8px 12px;border-radius:8px;font-size:14px;{% if current_category.slug == cat.slug %}background:var(--accent);color:white;{% else %}color:var(--ink2);{% endif %}margin-bottom:4px">{{ cat.name }} ({{ cat.products.count }})</a>
+          {% endfor %}
+        </div>
+        <div style="margin-bottom:20px">
+          <label style="font-size:12px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:12px">Price Range</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <input type="number" name="min_price" placeholder="Min ₹" value="{{ request.GET.min_price }}" class="form-control" style="padding:10px 12px;font-size:14px">
+            <input type="number" name="max_price" placeholder="Max ₹" value="{{ request.GET.max_price }}" class="form-control" style="padding:10px 12px;font-size:14px">
+          </div>
+        </div>
+        <div style="margin-bottom:20px">
+          <label style="font-size:12px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:12px">Sort By</label>
+          <select name="sort" class="form-control" style="font-size:14px;padding:10px 12px">
+            <option value="">Default</option>
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            <option value="name" {% if sort == 'name' %}selected{% endif %}>Name A–Z</option>
+          </select>
+        </div>
+        {% if current_category %}<input type="hidden" name="category" value="{{ current_category.slug }}">{% endif %}
+        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Apply Filters</button>
+        {% if request.GET %}<a href="{% url 'store:product_list' %}" class="btn btn-outline" style="width:100%;justify-content:center;margin-top:8px">Clear All</a>{% endif %}
+      </form>
+    </div>
+  </aside>
+
+  <!-- PRODUCTS -->
+  <div>
+    {% if products %}
+    <div class="grid-3">
+      {% for p in products %}
+      <a href="{{ p.get_absolute_url }}" class="product-card">
+        {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% else %}<div class="product-no-img">📦</div>{% endif %}
+        <div class="product-card-body">
+          <div class="cat">{{ p.category.name }}</div>
+          <h3>{{ p.name }}</h3>
+          <div class="price-row">
+            <span class="price">₹{{ p.effective_price }}</span>
+            {% if p.discount_price %}<span class="price-old">₹{{ p.price }}</span><span class="discount-badge">{{ p.discount_percent }}% OFF</span>{% endif %}
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+            {% if p.in_stock %}<span class="badge badge-success">In Stock ({{ p.stock }})</span>{% else %}<span class="badge badge-danger">Out of Stock</span>{% endif %}
+            {% if p.featured %}<span class="badge badge-info">⭐ Featured</span>{% endif %}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">🔍</div>
+      <h3>No products found</h3>
+      <p>Try adjusting your filters or search query</p>
+      <a href="{% url 'store:product_list' %}" class="btn btn-primary" style="margin-top:20px">View All Products</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

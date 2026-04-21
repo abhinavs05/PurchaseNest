@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}PurchaseNest{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;0,700;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1410;--ink2:#5c4e3d;--ink3:#9c8c7c;
+  --cream:#faf8f4;--cream2:#f2ede4;--cream3:#e8e0d4;
+  --accent:#c8441a;--accent2:#e8622e;--gold:#d4a843;
+  --success:#2d7d32;--white:#fff;
+  --radius:12px;--shadow:0 2px 16px rgba(26,20,16,.08);
+  --nav-h:72px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;line-height:1.6}
+a{text-decoration:none;color:inherit}
+img{max-width:100%;display:block}
+.container{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* NAV */
+nav{background:var(--ink);height:var(--nav-h);position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.3)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:100%}
+.logo{font-family:'Fraunces',serif;font-size:28px;color:var(--cream);letter-spacing:-0.5px}
+.logo span{color:var(--gold)}
+.nav-links{display:flex;align-items:center;gap:8px}
+.nav-links a{color:var(--cream3);padding:8px 14px;border-radius:8px;font-size:14px;font-weight:400;transition:all .2s}
+.nav-links a:hover{color:var(--white);background:rgba(255,255,255,.1)}
+.nav-links a.active{color:var(--white)}
+.nav-search{flex:1;max-width:380px;margin:0 24px}
+.nav-search form{display:flex;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.15)}
+.nav-search input{background:none;border:none;padding:10px 16px;color:var(--white);font-size:14px;flex:1;outline:none;font-family:'DM Sans',sans-serif}
+.nav-search input::placeholder{color:rgba(255,255,255,.4)}
+.nav-search button{background:var(--accent);border:none;padding:10px 16px;color:white;cursor:pointer;font-size:16px;transition:.2s}
+.nav-search button:hover{background:var(--accent2)}
+.cart-btn{position:relative;background:var(--accent);color:white;padding:9px 18px;border-radius:8px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;transition:.2s}
+.cart-btn:hover{background:var(--accent2)}
+.cart-badge{background:var(--gold);color:var(--ink);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;position:absolute;top:-8px;right:-8px}
+
+/* MESSAGES */
+.messages{position:fixed;top:80px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.message{padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;box-shadow:var(--shadow);animation:slideIn .3s ease;max-width:320px}
+.message.success{background:var(--success);color:white}
+.message.error{background:#c62828;color:white}
+.message.info{background:var(--ink);color:var(--cream)}
+.message.warning{background:var(--gold);color:var(--ink)}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;font-size:15px;font-weight:500;border:none;cursor:pointer;transition:.2s;font-family:'DM Sans',sans-serif}
+.btn-primary{background:var(--accent);color:white}.btn-primary:hover{background:var(--accent2)}
+.btn-dark{background:var(--ink);color:var(--cream)}.btn-dark:hover{background:#2a2018}
+.btn-outline{background:none;border:1.5px solid var(--ink);color:var(--ink)}.btn-outline:hover{background:var(--ink);color:var(--cream)}
+.btn-sm{padding:8px 16px;font-size:13px}
+.btn-danger{background:#c62828;color:white}.btn-danger:hover{background:#b71c1c}
+
+/* CARDS */
+.product-card{background:var(--white);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:.3s;border:1px solid var(--cream3)}
+.product-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(26,20,16,.15)}
+.product-card img{width:100%;height:220px;object-fit:cover;background:var(--cream2)}
+.product-card-body{padding:16px}
+.product-card-body h3{font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:4px;line-height:1.3}
+.product-card-body .cat{font-size:12px;color:var(--ink3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+.price-row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.price{font-size:20px;font-weight:700;color:var(--accent)}
+.price-old{font-size:14px;color:var(--ink3);text-decoration:line-through}
+.discount-badge{background:var(--accent);color:white;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:600}
+.product-no-img{width:100%;height:220px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:48px;color:var(--cream3)}
+
+/* BADGE */
+.badge{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.badge-success{background:#e8f5e9;color:var(--success)}
+.badge-warning{background:#fff8e1;color:#f57f17}
+.badge-danger{background:#ffebee;color:#c62828}
+.badge-info{background:#e3f2fd;color:#1565c0}
+.badge-dark{background:var(--ink);color:var(--cream)}
+
+/* FORMS */
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+.form-control{width:100%;padding:12px 16px;border:1.5px solid var(--cream3);border-radius:10px;font-size:15px;background:var(--white);color:var(--ink);outline:none;transition:.2s;font-family:'DM Sans',sans-serif}
+.form-control:focus{border-color:var(--accent)}
+select.form-control{cursor:pointer}
+textarea.form-control{resize:vertical;min-height:100px}
+
+/* LAYOUT */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+@media(max-width:900px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+
+/* FOOTER */
+footer{background:var(--ink);color:var(--cream3);padding:48px 0 24px;margin-top:80px}
+footer h4{font-family:'Fraunces',serif;color:var(--cream);margin-bottom:16px;font-size:18px}
+footer p,footer a{font-size:14px;color:var(--ink3);line-height:2}
+footer a:hover{color:var(--gold)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.1);margin-top:40px;padding-top:24px;text-align:center;font-size:13px;color:var(--ink3)}
+
+/* PAGE */
+.page-header{background:var(--ink);color:var(--cream);padding:48px 0;margin-bottom:40px}
+.page-header h1{font-family:'Fraunces',serif;font-size:42px;font-weight:300;margin-bottom:8px}
+.page-header p{color:var(--ink3);font-size:16px}
+.breadcrumb{font-size:13px;color:var(--ink3);margin-bottom:8px}
+.breadcrumb a{color:var(--ink3)}.breadcrumb a:hover{color:var(--gold)}
+
+/* STAR RATING */
+.stars{color:var(--gold);font-size:16px}
+.rating-num{font-size:13px;color:var(--ink3);margin-left:4px}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:80px 20px}
+.empty-state .icon{font-size:64px;margin-bottom:16px}
+.empty-state h3{font-family:'Fraunces',serif;font-size:28px;margin-bottom:8px}
+.empty-state p{color:var(--ink3)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="container nav-inner">
+    <a href="{% url 'store:home' %}" class="logo">Purchase<span>Nest</span></a>
+    <div class="nav-search">
+      <form method="get" action="{% url 'store:product_list' %}">
+        <input type="text" name="q" placeholder="Search products..." value="{{ request.GET.q }}">
+        <button type="submit">🔍</button>
+      </form>
+    </div>
+    <div class="nav-links">
+      <a href="{% url 'store:product_list' %}">Products</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'orders:order_list' %}">Orders</a>
+        <a href="{% url 'accounts:profile' %}">{{ user.first_name|default:user.username }}</a>
+        <a href="{% url 'accounts:logout' %}">Logout</a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}">Login</a>
+        <a href="{% url 'accounts:register' %}">Register</a>
+      {% endif %}
+      <a href="{% url 'store:cart' %}" class="cart-btn">
+        🛒 Cart
+        {% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+      </a>
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="messages">
+  {% for message in messages %}
+  <div class="message {{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>
+  <div class="container">
+    <div class="grid-3">
+      <div>
+        <h4>PurchaseNest</h4>
+        <p>Your one-stop destination for quality products at the best prices.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="{% url 'store:product_list' %}" style="display:block">All Products</a>
+        <a href="{% url 'store:cart' %}" style="display:block">Cart</a>
+        <a href="{% url 'accounts:profile' %}" style="display:block">My Account</a>
+      </div>
+      <div>
+        <h4>Customer Care</h4>
+        <p>Mon–Sat: 9am – 6pm</p>
+        <p>support@purchasenest.in</p>
+        <p>+91 98765 43210</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 PurchaseNest. All rights reserved.</div>
+  </div>
+</footer>
+<script>
+setTimeout(()=>{document.querySelectorAll('.message').forEach(m=>{m.style.opacity='0';m.style.transition='opacity .5s';setTimeout(()=>m.remove(),500)})},4000)
+</script>
+</body>
+</html>
